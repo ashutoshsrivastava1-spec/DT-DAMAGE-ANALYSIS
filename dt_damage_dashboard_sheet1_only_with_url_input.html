@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DT Damage Dashboard (gid=0) (Sheet1 Only)</title>
+
+  <style>
+    :root{
+      --bg:#070b14;
+      --panel:#0b1222;
+      --stroke:rgba(255,255,255,0.10);
+      --ink:#eaf0ff;
+      --muted:#a4b2d6;
+      --accent:#4cc9f0;
+      --good:#2dd4bf;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --shadow: 0 16px 40px rgba(0,0,0,0.45);
+      --r: 18px;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+      --h1: clamp(1.4rem, 2.3vw, 2.1rem);
+      --h2: clamp(0.95rem, 1.3vw, 1.05rem);
+      --body: clamp(0.78rem, 1.0vw, 0.95rem);
+      --small: clamp(0.68rem, 0.95vw, 0.84rem);
+      --kpi: clamp(1.25rem, 2.2vw, 2.0rem);
+    }
+
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(900px 600px at 10% 12%, rgba(76,201,240,0.14), transparent 60%),
+        radial-gradient(900px 600px at 85% 22%, rgba(251,191,36,0.12), transparent 55%),
+        radial-gradient(900px 600px at 50% 95%, rgba(251,113,133,0.10), transparent 55%),
+        var(--bg);
+    }
+
+    .wrap{ max-width: 1350px; margin: 0 auto; padding: clamp(0.8rem, 2.2vw, 1.4rem); }
+
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-bottom: 0.6rem;
+    }
+
+    h1{ font-size: var(--h1); margin:0; letter-spacing: 0.2px; }
+    .sub{ color: var(--muted); font-size: var(--body); margin-top: 0.35rem; line-height:1.35; }
+
+    .meta{ display:flex; gap: 0.6rem; flex-wrap: wrap; align-items:center; justify-content:flex-end; }
+    .chip{
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,0.04);
+      border-radius: 999px;
+      padding: 0.45rem 0.65rem;
+      font-size: var(--small);
+      color: var(--muted);
+    }
+    .chip strong{ color: var(--ink); font-weight: 650; }
+    .chip a{ color: var(--accent); text-decoration: none; }
+    .chip a:hover{ text-decoration: underline; }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border: 1px solid var(--stroke);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .hd{
+      padding: 0.85rem 0.9rem 0.65rem 0.9rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap: 0.7rem;
+      flex-wrap:wrap;
+    }
+    .hd h2{
+      margin:0;
+      font-size: var(--h2);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 800;
+    }
+    .bd{ padding: 0.85rem 0.9rem 0.95rem 0.9rem; }
+
+    .grid{ display:grid; grid-template-columns: repeat(12, 1fr); gap: 0.85rem; margin-top: 0.85rem; }
+    .span-12{ grid-column: span 12; }
+    .span-8{ grid-column: span 8; }
+    .span-6{ grid-column: span 6; }
+    .span-4{ grid-column: span 4; }
+
+    @media (max-width: 1100px){
+      .span-8{ grid-column: span 12; }
+      .span-6{ grid-column: span 12; }
+      .span-4{ grid-column: span 12; }
+    }
+
+    .filters{
+      display:grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 0.55rem;
+      align-items:end;
+    }
+    .f{ grid-column: span 2; }
+    .f-wide{ grid-column: span 3; }
+
+    .f label{ display:block; color: var(--muted); font-size: var(--small); margin-bottom: 0.3rem; }
+
+    select, button, input{
+      width:100%;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--ink);
+      border-radius: 0.75rem;
+      padding: 0.6rem 0.65rem;
+      font-size: var(--small);
+      outline: none;
+    }
+    select:focus{ border-color: rgba(76,201,240,0.55); box-shadow: 0 0 0 4px rgba(76,201,240,0.12); }
+
+    button{ cursor:pointer; background: rgba(76,201,240,0.15); border-color: rgba(76,201,240,0.35); font-weight: 700; }
+    button:hover{ background: rgba(76,201,240,0.23); }
+
+    .pills{ display:flex; flex-wrap:wrap; gap: 0.5rem; margin-top: 0.65rem; }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      font-size: var(--small);
+      color: var(--muted);
+    }
+    .pill strong{ color: var(--ink); font-weight: 750; }
+    .pill .x{
+      width: 1.15rem;
+      height: 1.15rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      color: var(--ink);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size: 0.75rem;
+      cursor:pointer;
+      user-select:none;
+    }
+    .pill .x:hover{ background: rgba(255,255,255,0.10); }
+
+    .kpis{ display:grid; grid-template-columns: repeat(5, 1fr); gap: 0.75rem; }
+    @media (max-width: 1100px){ .kpis{ grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 680px){ .kpis{ grid-template-columns: 1fr; } }
+
+    .kpi{ padding: 0.85rem 0.9rem; border: 1px solid rgba(255,255,255,0.09); background: rgba(11,18,34,0.55); border-radius: 1rem; }
+    .kpi .t{ color: var(--muted); font-size: var(--small); text-transform: uppercase; letter-spacing: 0.13em; font-weight: 800; }
+    .kpi .v{ font-size: var(--kpi); font-weight: 900; margin-top: 0.25rem; }
+    .kpi .s{ color: var(--muted); font-size: var(--small); margin-top: 0.25rem; line-height:1.3; }
+
+    canvas{ width:100% !important; height: 360px !important; }
+
+    .err{ display:none; margin-top: 0.65rem; font-family: var(--mono); font-size: var(--small); color: var(--bad); white-space: pre-wrap; }
+    .note{ color: var(--muted); font-size: var(--small); }
+
+    .rank{ display:flex; flex-direction:column; gap: 0.55rem; }
+    .row{
+      display:grid;
+      grid-template-columns: 2.2rem 1fr 6.5rem;
+      gap: 0.6rem;
+      align-items:center;
+      padding: 0.55rem 0.6rem;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 0.9rem;
+      background: rgba(255,255,255,0.03);
+    }
+    .badge{
+      width:2.2rem;
+      height:2.2rem;
+      border-radius: 0.8rem;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight: 900;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+    }
+    .name{ font-weight: 800; font-size: var(--body); }
+    .subline{ color: var(--muted); font-size: var(--small); margin-top: 0.15rem; }
+    .bar{ width:100%; height: 0.55rem; border-radius: 999px; background: rgba(255,255,255,0.08); overflow:hidden; border: 1px solid rgba(255,255,255,0.08); }
+    .bar > div{ height:100%; border-radius:999px; }
+
+    footer{ color: var(--muted); font-size: var(--small); padding: 0.9rem 0 0.2rem 0; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <header>
+      <div>
+        <h1>DT Damage Dashboard (gid=0)</h1>
+        <div class="sub">Sheet1 only (Google Sheet CSV). Auto refresh + charts. Filters and visuals are built purely from the live sheet.</div>
+      </div>
+      <div class="meta">
+        <div class="chip">Source <strong><a id="src_link" href="#" target="_blank" rel="noopener">Google Sheet CSV</a></strong></div>
+        <div class="chip">Raw rows <strong id="raw_rows">—</strong></div>
+        <div class="chip">Clean rows <strong id="rows">—</strong></div>
+        <div class="chip">Last refresh <strong id="ref">—</strong></div>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="hd">
+        <h2>Filters</h2>
+        <div class="note">No Sheet2. Just dynamic unique values from Sheet1.</div>
+      </div>
+      <div class="bd">
+        <div class="filters">
+          <div class="f"><label>Zone</label><select id="f_zone"></select></div>
+          <div class="f"><label>Circle</label><select id="f_circle"></select></div>
+          <div class="f"><label>Division</label><select id="f_division"></select></div>
+          <div class="f-wide"><label>Sub-Division</label><select id="f_subdiv"></select></div>
+          <div class="f-wide"><label>Reason</label><select id="f_reason"></select></div>
+          <div class="f"><label>Month</label><select id="f_month"></select></div>
+          <div class="f"><label>Year</label><select id="f_year"></select></div>
+          
+          <div class="f-wide"><label>Google Sheet CSV URL</label><select id="_dummy_hide" style="display:none"></select><input id="sheet_url" type="text" style="width:100%" placeholder="Paste published CSV URL (pub?gid=...&output=csv)" /></div>
+          <div class="f"><label>&nbsp;</label><button id="btn_load_url" type="button">Load URL</button></div>
+<div class="f"><label>&nbsp;</label><button id="btn_reset" type="button">Reset</button></div>
+          <div class="f"><label>&nbsp;</label><button id="btn_refresh" type="button">Refresh now</button></div>
+        </div>
+
+        <div class="pills" id="pillbox"></div>
+        <div class="err" id="err"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:0.85rem;">
+      <div class="hd"><h2>KPI Strip</h2><div class="note">KPIs update with filters</div></div>
+      <div class="bd">
+        <div class="kpis">
+          <div class="kpi"><div class="t">Total DT Damage</div><div class="v" id="k_total">—</div><div class="s">Count of damage records</div></div>
+          <div class="kpi"><div class="t">Affected Sub-Divisions</div><div class="v" id="k_subdiv">—</div><div class="s">Distinct Sub-Division count</div></div>
+          <div class="kpi"><div class="t">Affected Substations</div><div class="v" id="k_substation">—</div><div class="s">Distinct Substation count</div></div>
+          <div class="kpi"><div class="t">Top Reason</div><div class="v" id="k_top_reason">—</div><div class="s">Most frequent reason</div></div>
+          <div class="kpi"><div class="t">Non-PTW share</div><div class="v" id="k_nonptw">—</div><div class="s">Share of records marked NON PTW</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card span-6">
+        <div class="hd"><h2>Damage trend (by date)</h2><div class="note">Line chart</div></div>
+        <div class="bd"><canvas id="chart_trend"></canvas></div>
+      </div>
+
+      <div class="card span-6">
+        <div class="hd"><h2>Reason breakdown (share %)</h2><div class="note">Horizontal bar chart</div></div>
+        <div class="bd"><canvas id="chart_reason"></canvas></div>
+      </div>
+
+      <div class="card span-6">
+        <div class="hd"><h2>Top Zones</h2><div class="note">Bar chart (count)</div></div>
+        <div class="bd"><canvas id="chart_zone"></canvas></div>
+      </div>
+
+      <div class="card span-6">
+        <div class="hd"><h2>Top 10 Worst Divisions</h2><div class="note">Ranked by count + top reason</div></div>
+        <div class="bd"><div class="rank" id="rank_div"></div></div>
+      </div>
+    </div>
+
+    <footer>
+      If you still see 0 clean rows, your Google Sheet likely has mostly template rows. The dashboard shows raw vs clean count in the header.
+    </footer>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    let SHEET_CSV_URL = https://docs.google.com/spreadsheets/d/e/2PACX-1vRcDRgdPjlBf3ugZZoWMibingXIB-0I4iiGd64qxGC52nZaca5j0oYSjXseLFn7fyt-Y0Kfck7tYTIr/pub?gid=0&single=true&output=csv;
+    const AUTO_REFRESH_MS = 60000;
+
+    const state = {
+      allRows: [],
+      filteredRows: [],
+      charts: { trend:null, reason:null, zone:null },
+      filters: { zone:'', circle:'', division:'', subdiv:'', reason:'', month:'', year:'' },
+      keys: { zone:'Zone', circle:'Circle', division:'Division', reason:'Reason for Damage', date:'Date', ptw:'PTW/Non PTW', substation:'Name of Substation', subdiv:'Name of Sub-divison' }
+    };
+
+    function norm(v){ if (v === null || v === undefined) return ''; return String(v).trim(); }
+    function low(v){ return norm(v).toLowerCase(); }
+
+    function parseDateFlexible(v){
+      const s = norm(v);
+      if (!s) return null;
+      const isoTry = new Date(s);
+      if (!isNaN(isoTry.getTime())) return isoTry;
+      const parts = s.split(/[-\/]/).map(x => x.trim());
+      if (parts.length === 3){
+        const dd = parseInt(parts[0], 10);
+        const mm = parseInt(parts[1], 10);
+        let yy = parseInt(parts[2], 10);
+        if (!isNaN(dd) && !isNaN(mm) && !isNaN(yy)){
+          if (yy < 100) yy = 2000 + yy;
+          const dt = new Date(Date.UTC(yy, mm - 1, dd));
+          if (!isNaN(dt.getTime())) return dt;
+        }
+      }
+      return null;
+    }
+
+    function deriveMonthYear(row){
+      const dt = parseDateFlexible(row[state.keys.date]);
+      if (!dt) return { month:'', year:'' };
+      const m = dt.getUTCMonth() + 1;
+      const y = dt.getUTCFullYear();
+      return { month: String(m).padStart(2,'0'), year: String(y) };
+    }
+
+    function cleanRows(rows){
+      // Also handles the header newline issue by normalizing keys first.
+      const out = [];
+      for (let i = 0; i < rows.length; i++){
+        const r0 = rows[i] || {};
+
+        // normalize keys: remove newlines and double spaces
+        const r = {};
+        const keys = Object.keys(r0);
+        for (let k = 0; k < keys.length; k++){
+          const nk = String(keys[k]).replace(/
+/g,' ').replace(/\s\s+/g,' ').trim();
+          r[nk] = r0[keys[k]];
+        }
+
+        const anyVal = Object.values(r).some(v => norm(v) !== '');
+        if (!anyVal) continue;
+
+        const zone = low(r['Zone']);
+        const circle = low(r['Circle']);
+        const division = low(r['Division']);
+        if (zone === 'zone' && circle === 'circle' && division === 'division') continue;
+
+        out.push(r);
+      }
+      return out;
+    }
+
+    function uniqSorted(arr){
+      const s = new Set(arr.map(x => norm(x)).filter(x => x !== ''));
+      return Array.from(s).sort((a,b) => a.localeCompare(b));
+    }
+
+    function addAllOption(sel){
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'All';
+      sel.appendChild(opt);
+    }
+
+    function fillSelect(selId, values, selected){
+      const sel = document.getElementById(selId);
+      sel.innerHTML = '';
+      addAllOption(sel);
+      for (let i = 0; i < values.length; i++){
+        const opt = document.createElement('option');
+        opt.value = values[i];
+        opt.textContent = values[i];
+        sel.appendChild(opt);
+      }
+      sel.value = selected || '';
+    }
+
+    function detectKeys(rows){
+      // This is the main fix: your headers can have newlines/spaces or slightly different spelling.
+      // We auto-detect the real column names present in the live CSV.
+      if (!rows.length) return;
+      const cols = Object.keys(rows[0]);
+      function pick(candidates){
+        for (let i = 0; i < candidates.length; i++){
+          if (cols.indexOf(candidates[i]) >= 0) return candidates[i];
+        }
+        return candidates[0];
+      }
+
+      state.keys.zone = pick(['Zone']);
+      state.keys.circle = pick(['Circle']);
+      state.keys.division = pick(['Division']);
+      state.keys.reason = pick(['Reason for Damage']);
+      state.keys.date = pick(['Date']);
+      state.keys.ptw = pick(['PTW/Non PTW','PTW Non PTW']);
+      state.keys.substation = pick(['Name of Substation','Sub Station','Substation','Name of Substation ']);
+      state.keys.subdiv = pick(['Name of Sub-divison','Name of Sub-division','Sub-Division','Sub Division']);
+    }
+
+    function rebuildFilterOptions(){
+      const rows = state.allRows;
+      detectKeys(rows);
+
+      fillSelect('f_zone', uniqSorted(rows.map(r => r[state.keys.zone])), state.filters.zone);
+      fillSelect('f_circle', uniqSorted(rows.map(r => r[state.keys.circle])), state.filters.circle);
+      fillSelect('f_division', uniqSorted(rows.map(r => r[state.keys.division])), state.filters.division);
+      fillSelect('f_subdiv', uniqSorted(rows.map(r => r[state.keys.subdiv])), state.filters.subdiv);
+      fillSelect('f_reason', uniqSorted(rows.map(r => r[state.keys.reason])), state.filters.reason);
+
+      const months = uniqSorted(rows.map(r => deriveMonthYear(r).month)).filter(x => x !== '');
+      const years = uniqSorted(rows.map(r => deriveMonthYear(r).year)).filter(x => x !== '');
+      fillSelect('f_month', months, state.filters.month);
+      fillSelect('f_year', years, state.filters.year);
+    }
+
+    function applyFilters(){
+      const rows = state.allRows;
+      const f = state.filters;
+
+      state.filteredRows = rows.filter(r => {
+        if (f.zone && norm(r[state.keys.zone]) !== f.zone) return false;
+        if (f.circle && norm(r[state.keys.circle]) !== f.circle) return false;
+        if (f.division && norm(r[state.keys.division]) !== f.division) return false;
+        if (f.subdiv && norm(r[state.keys.subdiv]) !== f.subdiv) return false;
+        if (f.reason && norm(r[state.keys.reason]) !== f.reason) return false;
+
+        if (f.month || f.year){
+          const my = deriveMonthYear(r);
+          if (f.month && my.month !== f.month) return false;
+          if (f.year && my.year !== f.year) return false;
+        }
+        return true;
+      });
+    }
+
+    function fmtInt(n){ if (n === null || n === undefined || isNaN(n)) return '—'; return Math.round(n).toLocaleString(); }
+    
+
+    function getSavedUrl(){
+      try{
+        const u = localStorage.getItem('dt_damage_sheet_csv_url');
+        return u ? String(u) : '';
+      } catch(e){
+        return '';
+      }
+    }
+
+    function saveUrl(u){
+      try{ localStorage.setItem('dt_damage_sheet_csv_url', u); } catch(e){}
+    }
+
+    function looksLikeCsvUrl(u){
+      const s = norm(u);
+      if (!s) return false;
+      // basic checks: google docs + output=csv
+      return (s.indexOf('docs.google.com') >= 0 || s.indexOf('googleusercontent.com') >= 0) && s.indexOf('output=csv') >= 0;
+    }
+
+    function setUrlInput(u){
+      const el = document.getElementById('sheet_url');
+      if (!el) return;
+      el.value = u;
+    }
+
+function fmtPct(p){ if (p === null || p === undefined || isNaN(p)) return '—'; return (p*100).toFixed(1) + '%'; }
+
+    function topReason(rows){
+      const c = {};
+      for (let i = 0; i < rows.length; i++){
+        const k = norm(rows[i][state.keys.reason]);
+        if (!k) continue;
+        c[k] = (c[k] || 0) + 1;
+      }
+      const e = Object.entries(c).sort((a,b)=>b[1]-a[1]);
+      return e.length ? e[0][0] : '';
+    }
+
+    function groupCountWithTopReason(rows, groupKey){
+      const map = {};
+      for (let i = 0; i < rows.length; i++){
+        const r = rows[i];
+        const g = norm(r[groupKey]);
+        const reason = norm(r[state.keys.reason]);
+        if (!g) continue;
+        if (!map[g]) map[g] = { count:0, reasons:{} };
+        map[g].count += 1;
+        if (reason) map[g].reasons[reason] = (map[g].reasons[reason] || 0) + 1;
+      }
+
+      const out = [];
+      const ks = Object.keys(map);
+      for (let i = 0; i < ks.length; i++){
+        const name = ks[i];
+        const reasons = Object.entries(map[name].reasons).sort((a,b)=>b[1]-a[1]);
+        out.push({ name:name, count: map[name].count, topReason: reasons.length ? reasons[0][0] : '' });
+      }
+      out.sort((a,b)=>b.count-a.count);
+      return out;
+    }
+
+    function pickBarColor(rankIndex){
+      if (rankIndex <= 2) return 'linear-gradient(90deg, rgba(251,113,133,0.95), rgba(251,113,133,0.35))';
+      if (rankIndex <= 6) return 'linear-gradient(90deg, rgba(251,191,36,0.95), rgba(251,191,36,0.30))';
+      return 'linear-gradient(90deg, rgba(76,201,240,0.90), rgba(76,201,240,0.25))';
+    }
+
+    function renderRankList(containerId, items, limit){
+      const box = document.getElementById(containerId);
+      box.innerHTML = '';
+      const top = items.slice(0, limit);
+      const maxVal = top.length ? top[0].count : 0;
+
+      for (let i = 0; i < top.length; i++){
+        const it = top[i];
+        const pct = maxVal ? Math.max(3, Math.round(it.count / maxVal * 100)) : 0;
+
+        const row = document.createElement('div');
+        row.className = 'row';
+
+        const badge = document.createElement('div');
+        badge.className = 'badge';
+        badge.textContent = String(i+1);
+
+        const mid = document.createElement('div');
+        const nm = document.createElement('div');
+        nm.className = 'name';
+        nm.textContent = it.name;
+
+        const sub = document.createElement('div');
+        sub.className = 'subline';
+        sub.textContent = fmtInt(it.count) + ' records';
+
+        mid.appendChild(nm);
+        mid.appendChild(sub);
+
+        if (it.topReason){
+          const tag = document.createElement('div');
+          tag.className = 'tag';
+          tag.textContent = 'Reason: ' + it.topReason;
+          mid.appendChild(tag);
+        }
+
+        const right = document.createElement('div');
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        const fill = document.createElement('div');
+        fill.style.width = pct + '%';
+        fill.style.background = pickBarColor(i);
+        bar.appendChild(fill);
+
+        const num = document.createElement('div');
+        num.className = 'subline';
+        num.style.marginTop = '0.35rem';
+        num.style.textAlign = 'right';
+        num.textContent = fmtInt(it.count);
+
+        right.appendChild(bar);
+        right.appendChild(num);
+
+        row.appendChild(badge);
+        row.appendChild(mid);
+        row.appendChild(right);
+        box.appendChild(row);
+      }
+
+      if (!top.length){
+        const empty = document.createElement('div');
+        empty.className = 'note';
+        empty.textContent = 'No data for current filters.';
+        box.appendChild(empty);
+      }
+    }
+
+    function renderPills(){
+      const box = document.getElementById('pillbox');
+      box.innerHTML = '';
+      const items = [
+        { k:'zone', label:'Zone' },
+        { k:'circle', label:'Circle' },
+        { k:'division', label:'Division' },
+        { k:'subdiv', label:'Sub-Division' },
+        { k:'reason', label:'Reason' },
+        { k:'month', label:'Month' },
+        { k:'year', label:'Year' }
+      ];
+
+      let any = false;
+      for (let i = 0; i < items.length; i++){
+        const it = items[i];
+        const val = state.filters[it.k];
+        if (!val) continue;
+        any = true;
+
+        const div = document.createElement('div');
+        div.className = 'pill';
+        div.innerHTML = '<span>' + it.label + '</span><strong>' + val + '</strong>';
+
+        const x = document.createElement('div');
+        x.className = 'x';
+        x.textContent = '×';
+        x.addEventListener('click', () => {
+          state.filters[it.k] = '';
+          rebuildFilterOptions();
+          refreshView();
+        });
+        div.appendChild(x);
+        box.appendChild(div);
+      }
+
+      if (!any){
+        const empty = document.createElement('div');
+        empty.className = 'note';
+        empty.textContent = 'No active filters. Showing all data.';
+        box.appendChild(empty);
+      }
+    }
+
+    function renderKpis(){
+      const rows = state.filteredRows;
+
+      document.getElementById('k_total').textContent = fmtInt(rows.length);
+
+      const subdivSet = new Set(rows.map(r => norm(r[state.keys.subdiv])).filter(x => x !== ''));
+      document.getElementById('k_subdiv').textContent = fmtInt(subdivSet.size);
+
+      const ssSet = new Set(rows.map(r => norm(r[state.keys.substation])).filter(x => x !== ''));
+      document.getElementById('k_substation').textContent = fmtInt(ssSet.size);
+
+      const tr = topReason(rows);
+      document.getElementById('k_top_reason').textContent = tr ? tr : '—';
+
+      const nonCount = rows.filter(r => low(r[state.keys.ptw]).indexOf('non') >= 0).length;
+      const share = rows.length ? (nonCount / rows.length) : null;
+      document.getElementById('k_nonptw').textContent = share === null ? '—' : fmtPct(share);
+    }
+
+    function renderTrend(){
+      const rows = state.filteredRows;
+      const byDay = {};
+      for (let i = 0; i < rows.length; i++){
+        const dt = parseDateFlexible(rows[i][state.keys.date]);
+        if (!dt) continue;
+        const y = dt.getUTCFullYear();
+        const m = String(dt.getUTCMonth()+1).padStart(2,'0');
+        const d = String(dt.getUTCDate()).padStart(2,'0');
+        const key = y + '-' + m + '-' + d;
+        byDay[key] = (byDay[key] || 0) + 1;
+      }
+      const labels = Object.keys(byDay).sort((a,b)=>a.localeCompare(b));
+      const values = labels.map(k => byDay[k]);
+
+      const ctx = document.getElementById('chart_trend');
+      if (state.charts.trend) state.charts.trend.destroy();
+      state.charts.trend = new Chart(ctx, {
+        type: 'line',
+        data: { labels: labels, datasets: [{
+          label: 'DT damage count',
+          data: values,
+          borderColor: '#4cc9f0',
+          backgroundColor: 'rgba(76,201,240,0.18)',
+          pointRadius: 2,
+          tension: 0.25,
+          fill: true
+        }]},
+        options: {
+          responsive:true,
+          maintainAspectRatio:false,
+          plugins:{ legend:{ labels:{ color:'#eaf0ff' } } },
+          scales:{
+            x:{ ticks:{ color:'#a4b2d6', maxRotation:0, autoSkip:true }, grid:{ color:'rgba(255,255,255,0.06)' } },
+            y:{ ticks:{ color:'#a4b2d6' }, grid:{ color:'rgba(255,255,255,0.06)' }, beginAtZero:true }
+          }
+        }
+      });
+    }
+
+    function renderReasonChart(){
+      const rows = state.filteredRows;
+      const counts = {};
+      for (let i = 0; i < rows.length; i++){
+        const r = norm(rows[i][state.keys.reason]);
+        if (!r) continue;
+        counts[r] = (counts[r] || 0) + 1;
+      }
+      const entries = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0, 12);
+      const labels = entries.map(e => e[0]);
+      const vals = entries.map(e => e[1]);
+      const total = rows.length || 1;
+      const pct = vals.map(v => Math.round(v/total*1000)/10);
+
+      const ctx = document.getElementById('chart_reason');
+      if (state.charts.reason) state.charts.reason.destroy();
+      state.charts.reason = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: labels, datasets: [{
+          label: 'Share %',
+          data: pct,
+          backgroundColor: 'rgba(251,191,36,0.30)',
+          borderColor: 'rgba(251,191,36,0.75)',
+          borderWidth: 1
+        }]},
+        options: {
+          responsive:true,
+          maintainAspectRatio:false,
+          indexAxis:'y',
+          plugins:{
+            legend:{ labels:{ color:'#eaf0ff' } },
+            tooltip:{ callbacks:{ label:(ctx)=>{ const i = ctx.dataIndex; return ' ' + pct[i] + '% (' + vals[i] + ' records)'; } } }
+          },
+          scales:{
+            x:{ ticks:{ color:'#a4b2d6' }, grid:{ color:'rgba(255,255,255,0.06)' }, beginAtZero:true, suggestedMax:100 },
+            y:{ ticks:{ color:'#a4b2d6' }, grid:{ color:'rgba(255,255,255,0.06)' } }
+          }
+        }
+      });
+    }
+
+    function renderZoneChart(){
+      const rows = state.filteredRows;
+      const counts = {};
+      for (let i = 0; i < rows.length; i++){
+        const z = norm(rows[i][state.keys.zone]);
+        if (!z) continue;
+        counts[z] = (counts[z] || 0) + 1;
+      }
+      const entries = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0, 10);
+      const labels = entries.map(e => e[0]);
+      const vals = entries.map(e => e[1]);
+
+      const ctx = document.getElementById('chart_zone');
+      if (state.charts.zone) state.charts.zone.destroy();
+      state.charts.zone = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: labels, datasets: [{
+          label: 'Count',
+          data: vals,
+          backgroundColor: 'rgba(45,212,191,0.30)',
+          borderColor: 'rgba(45,212,191,0.85)',
+          borderWidth: 1
+        }]},
+        options: {
+          responsive:true,
+          maintainAspectRatio:false,
+          plugins:{ legend:{ labels:{ color:'#eaf0ff' } } },
+          scales:{
+            x:{ ticks:{ color:'#a4b2d6' }, grid:{ color:'rgba(255,255,255,0.06)' } },
+            y:{ ticks:{ color:'#a4b2d6' }, grid:{ color:'rgba(255,255,255,0.06)' }, beginAtZero:true }
+          }
+        }
+      });
+    }
+
+    function refreshView(){
+      applyFilters();
+      renderPills();
+      renderKpis();
+      renderTrend();
+      renderReasonChart();
+      renderZoneChart();
+
+      const divItems = groupCountWithTopReason(state.filteredRows, state.keys.division);
+      renderRankList('rank_div', divItems, 10);
+    }
+
+    function setErr(msg){
+      const el = document.getElementById('err');
+      el.style.display = msg ? 'block' : 'none';
+      el.textContent = msg || '';
+    }
+
+    function updateMeta(rawCount, cleanCount){
+      document.getElementById('raw_rows').textContent = String(rawCount);
+      document.getElementById('rows').textContent = String(cleanCount);
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2,'0');
+      const mm = String(now.getMinutes()).padStart(2,'0');
+      const ss = String(now.getSeconds()).padStart(2,'0');
+      document.getElementById('ref').textContent = hh + ':' + mm + ':' + ss;
+      document.getElementById('src_link').href = SHEET_CSV_URL;
+      document.getElementById('src_link').textContent = 'Google Sheet CSV';
+    }
+
+    function wireControls(){
+      const binds = [
+        ['f_zone','zone'],
+        ['f_circle','circle'],
+        ['f_division','division'],
+        ['f_subdiv','subdiv'],
+        ['f_reason','reason'],
+        ['f_month','month'],
+        ['f_year','year']
+      ];
+      for (let i = 0; i < binds.length; i++){
+        const id = binds[i][0];
+        const key = binds[i][1];
+        document.getElementById(id).addEventListener('change', (e) => {
+          state.filters[key] = norm(e.target.value);
+          refreshView();
+        });
+      }
+
+      document.getElementById('btn_reset').addEventListener('click', () => {
+        state.filters = { zone:'', circle:'', division:'', subdiv:'', reason:'', month:'', year:'' };
+        rebuildFilterOptions();
+        refreshView();
+      });
+
+      document.getElementById('btn_refresh').addEventListener('click', () => refreshData(true));
+    }
+
+    async function refreshData(isManual){
+      setErr('');
+      try{
+        const url = SHEET_CSV_URL + (SHEET_CSV_URL.indexOf('?') >= 0 ? '&' : '?') + '_ts=' + Date.now();
+
+        const parsed = await new Promise((resolve, reject) => {
+          Papa.parse(url, {
+            download: true,
+            header: true,
+            skipEmptyLines: true,
+            complete: (res) => resolve(res),
+            error: (err) => reject(err)
+          });
+        });
+
+        if (parsed.errors && parsed.errors.length){
+          throw new Error('CSV parse errors: ' + JSON.stringify(parsed.errors.slice(0,3)));
+        }
+
+        const raw = parsed.data || [];
+        const cleaned = cleanRows(raw);
+
+        state.allRows = cleaned;
+
+        rebuildFilterOptions();
+        refreshView();
+        updateMeta(raw.length, cleaned.length);
+      } catch(e){
+        setErr(String(e));
+      }
+    }
+
+    function init(){
+      wireControls();
+
+      const saved = getSavedUrl();
+      if (saved && looksLikeCsvUrl(saved)) SHEET_CSV_URL = saved;
+      setUrlInput(SHEET_CSV_URL);
+
+      const btnLoad = document.getElementById('btn_load_url');
+      if (btnLoad){
+        btnLoad.addEventListener('click', () => {
+          const u = norm(document.getElementById('sheet_url').value);
+          if (!looksLikeCsvUrl(u)) {
+            setErr('Please paste a valid published CSV URL (must include output=csv).');
+            return;
+          }
+          SHEET_CSV_URL = u;
+          saveUrl(u);
+          refreshData(true);
+        });
+      }
+
+      document.getElementById('src_link').href = SHEET_CSV_URL;
+      refreshData(false);
+      setInterval(() => refreshData(false), AUTO_REFRESH_MS);
+    }
+
+    init();
+  </script>
+</body>
+</html>
